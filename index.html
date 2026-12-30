@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homzen — Where Your Dream Home Begins</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            espresso: {
+              DEFAULT: '#4A3F38',
+              dark: '#352C27',
+              light: '#63564E',
+            },
+            cream: {
+              DEFAULT: '#F9F8F6',
+              card: '#F3F1EE',
+              border: '#E6E2DC',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #FFFFFF;
+      color: #1E1B18;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    /* =========================================================================
+       OPEN-SOURCE UNSPLASH PHOTOGRAPHY ASSETS
+       ========================================================================= */
+
+    const IMAGES = {
+      heroCabin: 'https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=1600&q=80',
+      heroStatThumb: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=400&q=80',
+      inline1: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=300&q=80',
+      inline2: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=300&q=80',
+      inline3: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=300&q=80',
+      galleryHall: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80',
+      galleryAtrium: 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?w=800&q=80',
+      galleryLiving: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800&q=80',
+      commitmentMain: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1000&q=80',
+      commitmentInset: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80',
+    };
+
+    const ROOM_IMAGES = {
+      'Home': 'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=1200&q=80',
+      'Living Room': 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&q=80',
+      'Bedroom': 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=1200&q=80',
+      'Kitchen': 'https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&q=80',
+      'Dining': 'https://images.unsplash.com/photo-1617806118233-18e1de247200?w=1200&q=80',
+    };
+
+    const AVATARS = [
+      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80',
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80',
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&q=80',
+    ];
+
+    // Brand Logo Icon
+    const HomzenLogo = ({ className = "w-5 h-5" }) => (
+      <svg viewBox="0 0 28 28" className={className} fill="currentColor">
+        <path d="M14 3L3 12.5V25H10.5V17.5H17.5V25H25V12.5L14 3Z" />
+      </svg>
+    );
+
+    // Arrow Circle Icon
+    const ArrowCircle = ({ dark = true }) => (
+      <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full ml-2 transition-transform group-hover:translate-x-0.5 ${dark ? 'bg-white text-espresso' : 'bg-espresso text-white'}`}>
+        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M7 17L17 7M17 7H9M17 7V15" />
+        </svg>
+      </span>
+    );
+
+    /* =========================================================================
+       DATA
+       ========================================================================= */
+
+    const PROPERTY_TYPES = [
+      { id: 'apartments', name: 'Apartments', icon: '🏢' },
+      { id: 'houses', name: 'Houses & Villas', icon: '🏡' },
+      { id: 'commercial', name: 'Commercial Spaces', icon: '🏛️' },
+      { id: 'townhouses', name: 'Townhouses', icon: '🏘️' },
+      { id: 'luxury', name: 'Luxury Properties', icon: '🏰' },
+      { id: 'duplex', name: 'Luxury Duplex', icon: '🏬' },
+      { id: 'cottage', name: 'Cottage', icon: '🛖' },
+      { id: 'vacation', name: 'Vacation Homes', icon: '🌴' },
+    ];
+
+    const COMMITMENTS = [
+      {
+        title: 'Quality Craftsmanship',
+        body: 'We deliver high-quality workmanship using premium materials and skilled professionals. Every detail is handled with precision to ensure lasting results and complete satisfaction.',
+      },
+      {
+        title: 'Experienced Team',
+        body: 'Our vetted local real estate advisors and architects bring over a decade of market expertise to guide every step of your acquisition.',
+      },
+      {
+        title: 'Customer-First Approach',
+        body: 'Personalized property curation tailored to your lifestyle, commute, and investment horizon with dedicated one-on-one support.',
+      },
+      {
+        title: 'On-Time Completion',
+        body: 'Transparent closing timelines and streamlined digital documentation ensure you move into your new home right on schedule.',
+      },
+      {
+        title: 'Transparent Pricing',
+        body: 'Zero hidden fees or surprise markups. Every listing features verified market valuations and clear breakdown of closing costs.',
+      },
+      {
+        title: 'Comprehensive Services',
+        body: 'From 3D virtual walkthroughs and legal verification to interior staging and property management, everything is under one roof.',
+      },
+    ];
+
+    const PROPERTY_FILTERS = ['Family House', 'Apartment', 'Luxury', 'Rentals', 'Condo', 'Bungalow', 'Villa', 'Duplex', 'Loft'];
+
+    const PROPERTIES = [
+      {
+        id: 1,
+        title: 'Serenity Tower',
+        location: 'USA / California / Los Angeles',
+        area: '300 m²',
+        beds: 5,
+        baths: 3,
+        price: '$340,000',
+        badge: 'Popular',
+        category: 'Family House',
+        image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80',
+        description: 'Sun-drenched contemporary residence featuring floor-to-ceiling glass walls, an infinity lap pool, and panoramic canyon views.',
+      },
+      {
+        id: 2,
+        title: 'Oceanview Residence',
+        location: 'USA / Florida / Miami',
+        area: '400 m²',
+        beds: 6,
+        baths: 3,
+        price: '$780,000',
+        badge: 'Featured',
+        category: 'Luxury',
+        image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',
+        description: 'Coastal architectural masterpiece with private waterfront terrace, smart climate automation, and chef-grade marble kitchen.',
+      },
+      {
+        id: 3,
+        title: 'Maplewood Villa',
+        location: 'USA / Texas / Austin',
+        area: '250 m²',
+        beds: 4,
+        baths: 3,
+        price: '$295,000',
+        badge: 'New',
+        category: 'Villa',
+        image: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=80',
+        description: 'Warm timber and limestone villa nestled in greenbelt surroundings with seamless indoor-outdoor entertaining patio.',
+      },
+      {
+        id: 4,
+        title: 'Skyline Penthouse',
+        location: 'USA / New York / Manhattan',
+        area: '350 m²',
+        beds: 4,
+        baths: 4,
+        price: '$1,150,000',
+        badge: 'Featured',
+        category: 'Apartment',
+        image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800&q=80',
+        description: 'Full-floor penthouse offering 360-degree skyline views, private elevator lobby, and bespoke Italian millwork.',
+      },
+      {
+        id: 5,
+        title: 'Greenfield Estate',
+        location: 'USA / Washington / Seattle',
+        area: '320 m²',
+        beds: 5,
+        baths: 4,
+        price: '$510,000',
+        badge: 'Hot Deal',
+        category: 'Family House',
+        image: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=800&q=80',
+        description: 'Pacific Northwest modern sanctuary surrounded by evergreens, featuring radiant heated floors and cedar-lined soffits.',
+      },
+      {
+        id: 6,
+        title: 'Sunset Modern House',
+        location: 'USA / Nevada / Las Vegas',
+        area: '270 m²',
+        beds: 4,
+        baths: 3,
+        price: '$360,000',
+        badge: 'Trending',
+        category: 'Duplex',
+        image: 'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?w=800&q=80',
+        description: 'Sleek desert minimalist home with sunken fire lounge, solar-ready roof, and unobstructed sunset mountain vistas.',
+      },
+    ];
+
+    const TESTIMONIALS = [
+      {
+        quote: 'The platform made property searching easy with great filters and verified listings. I found my apartment in just a few days.',
+        author: 'Randy Baptista',
+        role: 'Homebuyer',
+        rating: '5.0/5',
+        avatar: AVATARS[0],
+      },
+      {
+        quote: 'The 3D Vision walkthroughs saved us weeks of travel. We toured five villas remotely and closed on our dream home seamlessly.',
+        author: 'Elena Vance',
+        role: 'Property Investor',
+        rating: '5.0/5',
+        avatar: AVATARS[1],
+      },
+      {
+        quote: 'Transparent pricing and genuinely responsive agents. Every listing matched the photos and specs down to the square meter.',
+        author: 'Marcus Sterling',
+        role: 'Architect & Buyer',
+        rating: '5.0/5',
+        avatar: AVATARS[2],
+      },
+    ];
+
+    const BLOG_POSTS = [
+      {
+        id: 1,
+        tag: 'Popular',
+        title: '2026 Real Estate Trends You Should Know',
+        excerpt: 'Discover the key market shifts, pricing insights, and investment opportunities shaping the year ahead.',
+        date: 'Feb 05, 2026',
+        image: 'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1000&q=80',
+        featured: true,
+        content: 'Sustainable timber-glass architecture, AI-assisted valuation transparency, and secondary sunbelt metros are defining residential demand in 2026. Buyers increasingly prioritize energy independence and flexible home-office layouts.',
+      },
+      {
+        id: 2,
+        tag: 'Popular',
+        title: 'Top Real Estate Trends to Watch in Urban Hubs',
+        date: 'Feb 05, 2026',
+        image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80',
+        content: 'Mixed-use luxury towers and biophilic high-rises are commanding record premiums as urban professionals seek wellness-centered amenities.',
+      },
+      {
+        id: 3,
+        tag: 'Popular',
+        title: 'Architectural Innovations Redefining Modern Villas',
+        date: 'Feb 05, 2026',
+        image: 'https://images.unsplash.com/photo-1479839672679-a46483c0e7c8?w=800&q=80',
+        content: 'Parametric shading, cantilevered living volumes, and passive solar orientation reduce cooling loads by up to 40% while elevating aesthetics.',
+      },
+      {
+        id: 4,
+        tag: 'Featured',
+        title: 'How to Maximize ROI on Rental Properties',
+        date: 'Feb 05, 2026',
+        image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
+        content: 'Strategic staging, smart-lock self-check-in, and targeting high-growth tech corridors can boost net annual yields by 2.5% to 4%.',
+      },
+    ];
+
+    /* =========================================================================
+       MAIN APPLICATION
+       ========================================================================= */
+
+    function App() {
+      const [menuOpen, setMenuOpen] = useState(false);
+      const [activeType, setActiveType] = useState('houses');
+      const [openAccordion, setOpenAccordion] = useState(0);
+      const [activeFilter, setActiveFilter] = useState('Family House');
+      const [showAllProperties, setShowAllProperties] = useState(true);
+      const [activeRoom, setActiveRoom] = useState('Living Room');
+      const [testimonialIdx, setTestimonialIdx] = useState(0);
+      const [selectedProperty, setSelectedProperty] = useState(null);
+      const [selectedBlog, setSelectedBlog] = useState(null);
+      const [contactOpen, setContactOpen] = useState(false);
+      const [newsletterEmail, setNewsletterEmail] = useState('');
+      const [newsletterSaved, setNewsletterSaved] = useState(false);
+
+      const displayedProperties = showAllProperties
+        ? PROPERTIES
+        : PROPERTIES.filter(p => p.category === activeFilter);
+
+      const handleNewsletterSubmit = (e) => {
+        e.preventDefault();
+        if (!newsletterEmail.trim()) return;
+        setNewsletterSaved(true);
+        setNewsletterEmail('');
+        setTimeout(() => setNewsletterSaved(false), 3500);
+      };
+
+      return (
+        <div className="min-h-screen bg-white text-[#1E1B18] antialiased selection:bg-espresso selection:text-white">
+          {/* ==================== HERO SECTION ==================== */}
+          <div className="p-2 sm:p-4 max-w-[1380px] mx-auto">
+            <section className="relative rounded-[28px] overflow-hidden min-h-[600px] sm:min-h-[660px] flex flex-col justify-between shadow-xl">
+              {/* Background Open-Source Hero Image */}
+              <div className="absolute inset-0 z-0">
+                <img
+                  src={IMAGES.heroCabin}
+                  alt="Modern mountain cabin at twilight"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/70" />
+              </div>
+
+              {/* Floating Top Navigation */}
+              <header className="relative z-20 pt-5 px-4 sm:px-8 flex justify-center">
+                <div className="w-full max-w-[820px] bg-white/95 backdrop-blur-md rounded-full px-4 py-2 flex items-center justify-between shadow-lg">
+                  <a href="#" className="flex items-center gap-2 text-espresso font-bold text-lg tracking-tight pl-2">
+                    <HomzenLogo className="w-5 h-5 text-espresso" />
+                    <span>Homzen</span>
+                  </a>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setContactOpen(true)}
+                      className="bg-espresso hover:bg-espresso-dark text-white text-xs sm:text-sm font-medium px-5 py-2 rounded-full transition"
+                    >
+                      Get Started
+                    </button>
+                    <button
+                      onClick={() => setMenuOpen(!menuOpen)}
+                      aria-label="Toggle Menu"
+                      className="w-9 h-9 rounded-full border border-cream-border flex items-center justify-center text-espresso hover:bg-cream transition"
+                    >
+                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                        {menuOpen ? (
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        ) : (
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                        )}
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Dropdown Nav Drawer */}
+                {menuOpen && (
+                  <div className="absolute top-20 right-4 sm:right-auto bg-white rounded-2xl shadow-2xl border border-cream-border p-4 w-60 z-30 flex flex-col gap-2 text-sm font-medium">
+                    <a href="#property-types" onClick={() => setMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-cream">Property Types</a>
+                    <a href="#commitment" onClick={() => setMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-cream">Our Commitment</a>
+                    <a href="#properties" onClick={() => setMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-cream">Dream Properties</a>
+                    <a href="#vision-3d" onClick={() => setMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-cream">3D Vision</a>
+                    <a href="#blog" onClick={() => setMenuOpen(false)} className="px-3 py-2 rounded-xl hover:bg-cream">Latest Blog</a>
+                  </div>
+                )}
+              </header>
+
+              {/* Center Hero Headline */}
+              <div className="relative z-10 text-center px-6 my-auto py-12">
+                <h1 className="text-white text-4xl sm:text-5xl md:text-[56px] font-semibold leading-[1.12] tracking-tight max-w-2xl mx-auto drop-shadow-md">
+                  Where Your Dream<br />Home Begins
+                </h1>
+              </div>
+
+              {/* Hero Bottom Row */}
+              <div className="relative z-10 px-6 sm:px-10 pb-8 flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+                <div className="max-w-sm">
+                  <a
+                    href="#properties"
+                    className="group inline-flex items-center bg-[#E7E2DC] hover:bg-white text-espresso text-xs sm:text-sm font-semibold pl-5 pr-2 py-2 rounded-full transition shadow-md mb-3"
+                  >
+                    Explore Properties
+                    <ArrowCircle dark={false} />
+                  </a>
+                  <p className="text-white/85 text-xs sm:text-sm leading-relaxed">
+                    Explore verified properties for sale and rent across prime locations. Smart search, real prices, real homes.
+                  </p>
+                </div>
+
+                {/* Floating Stat Card */}
+                <div className="bg-white/95 backdrop-blur-md rounded-2xl p-3 flex items-center gap-3.5 shadow-xl max-w-[300px]">
+                  <div className="w-20 h-16 rounded-xl overflow-hidden shrink-0">
+                    <img src={IMAGES.heroStatThumb} alt="Luxury property" className="w-full h-full object-cover" />
+                  </div>
+                  <div>
+                    <div className="text-xl font-bold text-espresso leading-none mb-1">450+</div>
+                    <p className="text-[11px] text-[#6E6762] leading-tight mb-1.5">
+                      95% of Luxury Listings Sold or Leased.
+                    </p>
+                    <div className="flex -space-x-2">
+                      {AVATARS.map((src, i) => (
+                        <img key={i} src={src} alt="Verified agent" className="w-[22px] h-[22px] rounded-full object-cover border-2 border-white" />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* ==================== INTRO STATEMENT & STAGGERED GALLERY ==================== */}
+          <section className="max-w-[1160px] mx-auto px-6 pt-20 pb-14">
+            <h2 className="text-center text-2xl sm:text-3xl md:text-[34px] font-medium leading-[1.4] text-[#2A2421] max-w-3xl mx-auto">
+              At Homzen, we connect you with{' '}
+              <span className="inline-block align-middle w-14 h-8 rounded-full overflow-hidden mx-1 shadow-sm">
+                <img src={IMAGES.inline1} alt="Modern home" className="w-full h-full object-cover" />
+              </span>{' '}
+              the right properties and{' '}
+              <span className="inline-block align-middle w-14 h-8 rounded-full overflow-hidden mx-1 shadow-sm">
+                <img src={IMAGES.inline2} alt="Interior design" className="w-full h-full object-cover" />
+              </span>{' '}
+              guide you with expert insight to turn your real estate{' '}
+              <span className="inline-block align-middle w-14 h-8 rounded-full overflow-hidden mx-1 shadow-sm">
+                <img src={IMAGES.inline3} alt="Luxury villa" className="w-full h-full object-cover" />
+              </span>{' '}
+              goals into reality.
+            </h2>
+
+            {/* Staggered 3-Image Showcase */}
+            <div className="relative mt-14 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+              <div className="rounded-3xl overflow-hidden h-72 sm:h-80 shadow-md">
+                <img src={IMAGES.galleryHall} alt="Modern architectural interior" className="w-full h-full object-cover" />
+              </div>
+
+              <div className="flex flex-col items-center">
+                <a
+                  href="#properties"
+                  className="group inline-flex items-center bg-espresso hover:bg-espresso-dark text-white text-xs font-medium pl-5 pr-2 py-2 rounded-full transition mb-5 shadow"
+                >
+                  Explore Properties
+                  <ArrowCircle dark={true} />
+                </a>
+                <div className="rounded-3xl overflow-hidden h-64 sm:h-72 w-full shadow-md">
+                  <img src={IMAGES.galleryAtrium} alt="Bright contemporary atrium" className="w-full h-full object-cover" />
+                </div>
+              </div>
+
+              <div className="relative">
+                <div className="rounded-3xl overflow-hidden h-64 sm:h-72 shadow-md">
+                  <img src={IMAGES.galleryLiving} alt="Minimalist living room" className="w-full h-full object-cover" />
+                </div>
+                {/* Floating Quality Badges */}
+                <div className="flex flex-wrap gap-2 mt-4 justify-end">
+                  <span className="text-[11px] font-medium px-3 py-1 rounded-full bg-cream-card border border-cream-border text-espresso">Good to Buy</span>
+                  <span className="text-[11px] font-medium px-3 py-1 rounded-full bg-cream-card border border-cream-border text-espresso">Quality Guaranty</span>
+                  <span className="text-[11px] font-medium px-3 py-1 rounded-full bg-cream-card border border-cream-border text-espresso">Best of Best</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Stats Row */}
+            <div className="mt-16 pt-10 border-t border-cream-border grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+              {[
+                { num: '12K+', label: 'Properties Listed' },
+                { num: '800+', label: 'Verified Agents' },
+                { num: '15+', label: 'Cities Covered' },
+                { num: '98%', label: 'Satisfied Clients' },
+              ].map((stat, idx) => (
+                <div key={idx}>
+                  <div className="text-3xl sm:text-4xl font-semibold text-[#1E1B18] tracking-tight">{stat.num}</div>
+                  <div className="text-xs text-[#6E6762] mt-1">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ==================== BROWSE BY PROPERTY TYPE ==================== */}
+          <section id="property-types" className="max-w-[1160px] mx-auto px-6 py-16">
+            <div className="text-center max-w-xl mx-auto mb-10">
+              <h2 className="text-3xl sm:text-[34px] font-semibold tracking-tight mb-2">Browse by Property Type</h2>
+              <p className="text-xs sm:text-sm text-[#6E6762]">
+                Explore a wide range of properties tailored to your lifestyle, budget, and business needs.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {PROPERTY_TYPES.map((type) => {
+                const isActive = activeType === type.id;
+                return (
+                  <button
+                    key={type.id}
+                    onClick={() => setActiveType(type.id)}
+                    className={`rounded-2xl py-8 px-4 flex flex-col items-center justify-center gap-3 transition-all border ${
+                      isActive
+                        ? 'bg-espresso text-white border-espresso shadow-lg scale-[1.02]'
+                        : 'bg-cream-card hover:bg-[#ECE8E2] text-[#1E1B18] border-transparent'
+                    }`}
+                  >
+                    <span className="text-2xl">{type.icon}</span>
+                    <span className="text-xs sm:text-sm font-medium">{type.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* ==================== OUR COMMITMENT TO EXCELLENCE ==================== */}
+          <section id="commitment" className="max-w-[1160px] mx-auto px-6 py-16">
+            <div className="text-center max-w-xl mx-auto mb-12">
+              <h2 className="text-3xl sm:text-[34px] font-semibold tracking-tight leading-tight mb-3">
+                Our Commitment<br />to Excellence
+              </h2>
+              <p className="text-xs sm:text-sm text-[#6E6762]">
+                We make buying, selling, and renting property simple, transparent, and stress-free with verified listings, smart tools, and trusted local experts.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              {/* Left Accordion */}
+              <div className="lg:col-span-6 space-y-2">
+                {COMMITMENTS.map((item, idx) => {
+                  const isOpen = openAccordion === idx;
+                  return (
+                    <div
+                      key={idx}
+                      className={`rounded-2xl transition-all ${
+                        isOpen ? 'bg-cream-card p-5' : 'px-5 py-3.5 hover:bg-cream'
+                      }`}
+                    >
+                      <button
+                        onClick={() => setOpenAccordion(isOpen ? -1 : idx)}
+                        className="w-full flex items-center justify-between text-left"
+                      >
+                        <span className="font-semibold text-sm sm:text-base text-[#1E1B18]">{item.title}</span>
+                        <svg
+                          className={`w-4 h-4 text-[#6E6762] transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </button>
+                      {isOpen && (
+                        <p className="text-xs sm:text-sm text-[#6E6762] mt-3 leading-relaxed">
+                          {item.body}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Right Overlapping Images */}
+              <div className="lg:col-span-6 relative pb-10">
+                <div className="rounded-3xl overflow-hidden h-72 sm:h-80 shadow-lg">
+                  <img src={IMAGES.commitmentMain} alt="Luxury modern villa at dusk" className="w-full h-full object-cover" />
+                </div>
+                <div className="absolute -bottom-2 right-4 sm:right-8 w-52 sm:w-64 h-36 sm:h-40 rounded-2xl overflow-hidden shadow-2xl border-4 border-white">
+                  <img src={IMAGES.commitmentInset} alt="Modern poolside patio" className="w-full h-full object-cover" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ==================== EXPLORE YOUR DREAM PROPERTIES ==================== */}
+          <section id="properties" className="max-w-[1160px] mx-auto px-6 py-16">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+              <h2 className="text-3xl sm:text-[34px] font-semibold tracking-tight leading-tight">
+                Explore Your Dream<br />Properties
+              </h2>
+              <p className="text-xs text-[#6E6762] max-w-xs">
+                Explore premium residential and commercial properties chosen for exceptional quality, strong value, and desirable locations.
+              </p>
+            </div>
+
+            {/* Filter Pills Row */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                {PROPERTY_FILTERS.map((filter) => {
+                  const active = activeFilter === filter && !showAllProperties;
+                  const defaultHighlight = showAllProperties && filter === 'Family House';
+                  return (
+                    <button
+                      key={filter}
+                      onClick={() => {
+                        setActiveFilter(filter);
+                        setShowAllProperties(false);
+                      }}
+                      className={`px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition ${
+                        active || defaultHighlight
+                          ? 'bg-espresso text-white'
+                          : 'bg-cream-card text-[#6E6762] hover:bg-[#ECE8E2]'
+                      }`}
+                    >
+                      {filter}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                onClick={() => setShowAllProperties(true)}
+                className="group inline-flex items-center bg-espresso hover:bg-espresso-dark text-white text-xs font-medium pl-4 pr-1.5 py-1.5 rounded-full transition shrink-0"
+              >
+                See More
+                <ArrowCircle dark={true} />
+              </button>
+            </div>
+
+            {/* Property Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {(displayedProperties.length > 0 ? displayedProperties : PROPERTIES).map((prop) => (
+                <div
+                  key={prop.id}
+                  onClick={() => setSelectedProperty(prop)}
+                  className="group cursor-pointer rounded-3xl bg-cream-card p-3 hover:shadow-xl transition-all border border-transparent hover:border-cream-border"
+                >
+                  <div className="relative rounded-2xl overflow-hidden h-52 mb-4">
+                    <img
+                      src={prop.image}
+                      alt={prop.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span className="absolute top-3 left-3 bg-white/95 backdrop-blur text-[#1E1B18] text-[11px] font-semibold px-3 py-1 rounded-full shadow-sm">
+                      {prop.badge}
+                    </span>
+                  </div>
+
+                  <div className="px-2 pb-2">
+                    <h3 className="font-semibold text-base text-[#1E1B18]">{prop.title}</h3>
+                    <p className="text-[11px] text-[#6E6762] mt-0.5">{prop.location}</p>
+
+                    <div className="flex items-center gap-4 text-[11px] text-[#6E6762] mt-3 pt-3 border-t border-cream-border">
+                      <span>📐 {prop.area}</span>
+                      <span>🛏️ {prop.beds} Beds</span>
+                      <span>🛁 {prop.baths} Baths</span>
+                    </div>
+
+                    <div className="mt-3 text-base font-bold text-[#1E1B18]">{prop.price}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ==================== SEE EVERYTHING WITH 3D VISION ==================== */}
+          <section id="vision-3d" className="max-w-[1160px] mx-auto px-6 py-16">
+            <div className="text-center max-w-lg mx-auto mb-7">
+              <h2 className="text-3xl sm:text-[34px] font-semibold tracking-tight leading-tight">
+                See Everything with<br />the 3D Vision
+              </h2>
+            </div>
+
+            {/* Room Selector Tabs */}
+            <div className="flex flex-wrap justify-center gap-2 mb-8">
+              {['Home', 'Living Room', 'Bedroom', 'Kitchen', 'Dining'].map((room) => (
+                <button
+                  key={room}
+                  onClick={() => setActiveRoom(room)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-medium transition ${
+                    activeRoom === room
+                      ? 'bg-espresso text-white shadow'
+                      : 'bg-cream-card text-[#6E6762] hover:bg-[#ECE8E2]'
+                  }`}
+                >
+                  {room}
+                </button>
+              ))}
+            </div>
+
+            {/* 3D Interactive Viewport */}
+            <div className="relative rounded-[28px] overflow-hidden h-72 sm:h-[420px] shadow-xl group">
+              <img
+                src={ROOM_IMAGES[activeRoom]}
+                alt={`3D Vision ${activeRoom}`}
+                className="w-full h-full object-cover transition-all duration-500"
+              />
+              <div className="absolute bottom-5 left-1/2 -translate-x-1/2 bg-black/55 backdrop-blur-md text-white px-4 py-2 rounded-full flex items-center gap-2 text-xs font-medium">
+                <svg className="w-4 h-4 animate-spin" style={{ animationDuration: '8s' }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9" />
+                </svg>
+                <span>360° Interactive View — {activeRoom}</span>
+              </div>
+            </div>
+          </section>
+
+          {/* ==================== WHAT OUR CLIENTS SAY ==================== */}
+          <section className="max-w-[1160px] mx-auto px-6 py-16">
+            <h2 className="text-3xl sm:text-[34px] font-semibold tracking-tight text-center mb-12">
+              What Our Clients Say
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              <div className="md:col-span-4 flex flex-col justify-between gap-8">
+                <p className="text-xs sm:text-sm text-[#6E6762] leading-relaxed">
+                  Here's what our clients say about working with us — real stories, genuine experiences, trusted feedback.
+                </p>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => setTestimonialIdx((testimonialIdx - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)}
+                    aria-label="Previous testimonial"
+                    className="w-10 h-10 rounded-full border border-cream-border flex items-center justify-center hover:bg-cream transition"
+                  >
+                    ←
+                  </button>
+                  <button
+                    onClick={() => setTestimonialIdx((testimonialIdx + 1) % TESTIMONIALS.length)}
+                    aria-label="Next testimonial"
+                    className="w-10 h-10 rounded-full bg-espresso text-white flex items-center justify-center hover:bg-espresso-dark transition"
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
+
+              <div className="md:col-span-8 bg-cream rounded-3xl p-8 sm:p-10">
+                <div className="flex items-center gap-3 mb-5">
+                  <span className="text-3xl font-serif text-espresso/30 leading-none">“</span>
+                  <span className="text-xs font-semibold text-[#1E1B18]">{TESTIMONIALS[testimonialIdx].rating}</span>
+                  <span className="text-amber-500 text-xs tracking-widest">★★★★★</span>
+                </div>
+                <p className="text-lg sm:text-2xl font-medium text-[#1E1B18] leading-snug mb-8">
+                  {TESTIMONIALS[testimonialIdx].quote}
+                </p>
+                <div className="flex items-center gap-3">
+                  <img
+                    src={TESTIMONIALS[testimonialIdx].avatar}
+                    alt={TESTIMONIALS[testimonialIdx].author}
+                    className="w-[42px] h-[42px] rounded-full object-cover border-2 border-white shrink-0"
+                  />
+                  <div>
+                    <div className="text-sm font-semibold text-[#1E1B18]">{TESTIMONIALS[testimonialIdx].author}</div>
+                    <div className="text-xs text-[#6E6762]">{TESTIMONIALS[testimonialIdx].role}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ==================== LATEST BLOG ==================== */}
+          <section id="blog" className="max-w-[1160px] mx-auto px-6 py-16">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+              <div>
+                <h2 className="text-3xl sm:text-[34px] font-semibold tracking-tight mb-2">Latest Blog</h2>
+                <p className="text-xs text-[#6E6762] max-w-sm">
+                  Expert tips, market insights, and property guides to help you make smarter real estate decisions.
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedBlog(BLOG_POSTS[0])}
+                className="group inline-flex items-center bg-espresso hover:bg-espresso-dark text-white text-xs font-medium pl-4 pr-1.5 py-1.5 rounded-full transition self-start sm:self-auto"
+              >
+                See More
+                <ArrowCircle dark={true} />
+              </button>
+            </div>
+
+            {/* Featured Blog Post */}
+            <div
+              onClick={() => setSelectedBlog(BLOG_POSTS[0])}
+              className="cursor-pointer grid grid-cols-1 md:grid-cols-12 gap-6 bg-cream-card rounded-3xl p-4 sm:p-5 mb-6 hover:shadow-lg transition"
+            >
+              <div className="md:col-span-6 rounded-2xl overflow-hidden h-56 sm:h-64">
+                <img src={BLOG_POSTS[0].image} alt={BLOG_POSTS[0].title} className="w-full h-full object-cover" />
+              </div>
+              <div className="md:col-span-6 flex flex-col justify-between py-2 px-2">
+                <div>
+                  <span className="inline-block bg-white text-[11px] font-semibold px-3 py-1 rounded-full mb-4">
+                    {BLOG_POSTS[0].tag}
+                  </span>
+                  <h3 className="text-xl sm:text-2xl font-semibold text-[#1E1B18] mb-3">
+                    {BLOG_POSTS[0].title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#6E6762] leading-relaxed">
+                    {BLOG_POSTS[0].excerpt}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between mt-6 pt-4 border-t border-cream-border">
+                  <span className="text-xs text-[#6E6762]">📅 {BLOG_POSTS[0].date}</span>
+                  <span className="text-xs font-semibold bg-white px-4 py-2 rounded-full shadow-sm">
+                    Read Article
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 3 Smaller Blog Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+              {BLOG_POSTS.slice(1).map((post) => (
+                <div
+                  key={post.id}
+                  onClick={() => setSelectedBlog(post)}
+                  className="cursor-pointer group bg-cream-card rounded-3xl p-3 hover:shadow-lg transition"
+                >
+                  <div className="relative rounded-2xl overflow-hidden h-44 mb-3">
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span className="absolute top-3 left-3 bg-white/95 text-[11px] font-semibold px-3 py-1 rounded-full">
+                      {post.tag}
+                    </span>
+                  </div>
+                  <div className="px-2 pb-2">
+                    <h4 className="font-semibold text-sm text-[#1E1B18] truncate">{post.title}</h4>
+                    <div className="text-[11px] text-[#6E6762] mt-2">📅 {post.date}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ==================== TALK TO A TRUSTED AGENT CTA ==================== */}
+          <section className="bg-espresso text-white py-20 px-6 text-center mt-8">
+            <div className="max-w-xl mx-auto">
+              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3">
+                Talk to a Trusted Agent
+              </h2>
+              <p className="text-xs sm:text-sm text-white/75 mb-7">
+                Get expert guidance from experienced real estate professionals and make confident property decisions.
+              </p>
+              <button
+                onClick={() => setContactOpen(true)}
+                className="group inline-flex items-center bg-white text-espresso hover:bg-cream text-xs sm:text-sm font-semibold pl-5 pr-2 py-2 rounded-full transition shadow-lg"
+              >
+                Meet Our Agents
+                <ArrowCircle dark={false} />
+              </button>
+            </div>
+          </section>
+
+          {/* ==================== FOOTER ==================== */}
+          <footer id="footer" className="bg-cream pt-12 overflow-hidden">
+            <div className="max-w-[1160px] mx-auto px-6">
+              {/* Top Contact & Social Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-10 border-b border-cream-border">
+                <div className="flex items-center gap-3">
+                  <button onClick={() => setContactOpen(true)} className="bg-white border border-cream-border px-4 py-2 rounded-full text-xs font-medium hover:bg-cream-card transition">
+                    📞 Call Now
+                  </button>
+                  <button onClick={() => setContactOpen(true)} className="bg-white border border-cream-border px-4 py-2 rounded-full text-xs font-medium hover:bg-cream-card transition">
+                    ✉️ Email Us
+                  </button>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  {['f', '𝕏', '▶', '◎'].map((icon, i) => (
+                    <a
+                      key={i}
+                      href="#footer"
+                      onClick={(e) => e.preventDefault()}
+                      className="w-8 h-8 rounded-full bg-espresso text-white text-xs flex items-center justify-center hover:bg-espresso-dark transition"
+                    >
+                      {icon}
+                    </a>
+                  ))}
+                </div>
+              </div>
+
+              {/* Footer Columns */}
+              <div className="grid grid-cols-2 md:grid-cols-12 gap-8 py-12 text-xs">
+                <div className="md:col-span-2 space-y-2.5">
+                  <div className="font-semibold text-sm text-[#1E1B18] mb-3">Company</div>
+                  <a href="#" className="block text-[#6E6762] hover:text-[#1E1B18]">About Us</a>
+                  <a href="#commitment" className="block text-[#6E6762] hover:text-[#1E1B18]">Our Agents</a>
+                  <a href="#" className="block text-[#6E6762] hover:text-[#1E1B18]">Careers</a>
+                </div>
+                <div className="md:col-span-2 space-y-2.5">
+                  <div className="font-semibold text-sm text-[#1E1B18] mb-3">Explore</div>
+                  <a href="#properties" className="block text-[#6E6762] hover:text-[#1E1B18]">Buy Property</a>
+                  <a href="#properties" className="block text-[#6E6762] hover:text-[#1E1B18]">Rent Property</a>
+                  <a href="#properties" className="block text-[#6E6762] hover:text-[#1E1B18]">Luxury Homes</a>
+                </div>
+                <div className="md:col-span-2 space-y-2.5">
+                  <div className="font-semibold text-sm text-[#1E1B18] mb-3">Support</div>
+                  <button onClick={() => setContactOpen(true)} className="block text-[#6E6762] hover:text-[#1E1B18]">Contact Us</button>
+                  <a href="#commitment" className="block text-[#6E6762] hover:text-[#1E1B18]">FAQs</a>
+                  <a href="#" className="block text-[#6E6762] hover:text-[#1E1B18]">Privacy Policy</a>
+                </div>
+                <div className="col-span-2 md:col-span-6">
+                  <div className="font-semibold text-sm text-[#1E1B18] mb-3">Newsletter</div>
+                  <form onSubmit={handleNewsletterSubmit} className="flex items-center bg-white border border-cream-border rounded-full p-1.5 max-w-md">
+                    <input
+                      type="email"
+                      value={newsletterEmail}
+                      onChange={(e) => setNewsletterEmail(e.target.value)}
+                      placeholder="Enter your mail address"
+                      className="flex-1 bg-transparent px-4 py-1.5 text-xs outline-none"
+                    />
+                    <button
+                      type="submit"
+                      aria-label="Subscribe"
+                      className="w-8 h-8 rounded-full bg-espresso text-white flex items-center justify-center hover:bg-espresso-dark transition"
+                    >
+                      ↗
+                    </button>
+                  </form>
+                  {newsletterSaved && (
+                    <p className="text-emerald-700 text-[11px] mt-2 font-medium">
+                      ✓ Subscribed to Homzen market insights!
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Giant Watermark Wordmark */}
+            <div className="max-w-[1260px] mx-auto px-4 pt-4 select-none pointer-events-none">
+              <div className="flex items-center justify-center gap-4 text-espresso font-extrabold tracking-tighter leading-[0.78] text-[20vw] sm:text-[180px] md:text-[230px] translate-y-4">
+                <HomzenLogo className="w-[14vw] h-[14vw] sm:w-32 sm:h-32 md:w-44 md:h-44 shrink-0" />
+                <span>Homzen</span>
+              </div>
+            </div>
+          </footer>
+
+          {/* ==================== PROPERTY DETAIL MODAL ==================== */}
+          {selectedProperty && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedProperty(null)}>
+              <div className="bg-white rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <div className="relative h-64">
+                  <img src={selectedProperty.image} alt={selectedProperty.title} className="w-full h-full object-cover" />
+                  <button
+                    onClick={() => setSelectedProperty(null)}
+                    className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-[#1E1B18] font-bold flex items-center justify-center shadow"
+                  >
+                    ✕
+                  </button>
+                  <span className="absolute top-4 left-4 bg-white/95 text-xs font-semibold px-3 py-1 rounded-full">
+                    {selectedProperty.badge}
+                  </span>
+                </div>
+                <div className="p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-2xl font-bold text-[#1E1B18]">{selectedProperty.title}</h3>
+                      <p className="text-xs text-[#6E6762] mt-1">{selectedProperty.location}</p>
+                    </div>
+                    <div className="text-xl font-bold text-espresso">{selectedProperty.price}</div>
+                  </div>
+                  <p className="text-sm text-[#6E6762] mt-4 leading-relaxed">{selectedProperty.description}</p>
+                  <div className="flex items-center gap-6 text-xs font-medium text-[#1E1B18] mt-5 py-3 border-y border-cream-border">
+                    <span>📐 {selectedProperty.area}</span>
+                    <span>🛏️ {selectedProperty.beds} Bedrooms</span>
+                    <span>🛁 {selectedProperty.baths} Bathrooms</span>
+                  </div>
+                  <div className="mt-6 flex justify-end gap-3">
+                    <button onClick={() => setSelectedProperty(null)} className="px-5 py-2.5 rounded-full text-xs font-semibold bg-cream-card">Close</button>
+                    <button
+                      onClick={() => { setSelectedProperty(null); setContactOpen(true); }}
+                      className="px-6 py-2.5 rounded-full text-xs font-semibold bg-espresso text-white hover:bg-espresso-dark"
+                    >
+                      Schedule Viewing
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== BLOG READER MODAL ==================== */}
+          {selectedBlog && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setSelectedBlog(null)}>
+              <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <div className="relative h-56">
+                  <img src={selectedBlog.image} alt={selectedBlog.title} className="w-full h-full object-cover" />
+                  <button
+                    onClick={() => setSelectedBlog(null)}
+                    className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/90 text-[#1E1B18] font-bold flex items-center justify-center shadow"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="p-6">
+                  <span className="text-[11px] font-semibold bg-cream-card px-3 py-1 rounded-full">{selectedBlog.tag} • {selectedBlog.date}</span>
+                  <h3 className="text-xl font-bold text-[#1E1B18] mt-3 mb-3">{selectedBlog.title}</h3>
+                  <p className="text-sm text-[#6E6762] leading-relaxed">{selectedBlog.content}</p>
+                  <button onClick={() => setSelectedBlog(null)} className="mt-6 w-full py-2.5 rounded-full bg-espresso text-white text-xs font-semibold">
+                    Back to Homzen
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ==================== CONTACT / AGENT MODAL ==================== */}
+          {contactOpen && (
+            <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setContactOpen(false)}>
+              <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xl font-bold text-[#1E1B18]">Talk to a Trusted Agent</h3>
+                  <button onClick={() => setContactOpen(false)} className="w-8 h-8 rounded-full bg-cream-card flex items-center justify-center">✕</button>
+                </div>
+                <p className="text-xs text-[#6E6762] mb-5">Leave your details and a verified Homzen specialist will reach out within 2 hours.</p>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setContactOpen(false);
+                  }}
+                  className="space-y-3"
+                >
+                  <input required type="text" placeholder="Full Name" className="w-full px-4 py-2.5 rounded-xl bg-cream text-xs outline-none border border-cream-border" />
+                  <input required type="email" placeholder="Email Address" className="w-full px-4 py-2.5 rounded-xl bg-cream text-xs outline-none border border-cream-border" />
+                  <textarea rows="3" placeholder="Tell us what kind of property you're looking for..." className="w-full px-4 py-2.5 rounded-xl bg-cream text-xs outline-none border border-cream-border"></textarea>
+                  <button type="submit" className="w-full py-3 rounded-full bg-espresso text-white text-xs font-semibold hover:bg-espresso-dark transition">
+                    Request Callback
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
